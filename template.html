@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>100个句子记完7000个雅思单词 · 中译英</title>
+<style>
+  :root{
+    --bg:#0f1115; --card:#1a1d24; --card2:#22262f; --line:#2e333d;
+    --text:#e8eaed; --sub:#9aa0aa; --purple:#8b5cf6; --purple2:#7c3aed;
+    --green:#22c55e; --red:#ef4444; --amber:#f59e0b; --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC",Roboto,sans-serif;min-height:100vh}
+  button{font-family:inherit;cursor:pointer;border:none;outline:none}
+  .wrap{max-width:960px;margin:0 auto;padding:0 20px}
+
+  nav{position:sticky;top:0;z-index:20;background:rgba(15,17,21,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .nav-in{max-width:960px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--purple)}
+  .nav-stats{display:flex;gap:18px;color:var(--sub);font-size:14px}
+  .nav-stats b{color:var(--text)}
+
+  .view{display:none;padding:32px 0 80px}
+  .view.active{display:block}
+
+  /* 封面 */
+  .hero{text-align:center;padding:48px 20px}
+  .hero .tag{display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(139,92,246,.14);color:#c4b5fd;font-size:13px;margin-bottom:22px}
+  .hero h1{font-size:34px;line-height:1.3;margin-bottom:16px}
+  .hero p.desc{color:var(--sub);max-width:560px;margin:0 auto 32px;font-size:15px;line-height:1.8}
+  .hero-stats{display:flex;justify-content:center;gap:40px;margin-bottom:36px}
+  .hero-stats .s b{display:block;font-size:26px}
+  .hero-stats .s span{color:var(--sub);font-size:13px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 26px;border-radius:12px;font-size:15px;font-weight:600;background:var(--purple);color:#fff;transition:transform .12s,opacity .12s}
+  .btn:hover{opacity:.9}
+  .btn:active{transform:scale(.97)}
+  .btn.ghost{background:var(--card2);color:var(--text)}
+  .btn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+  /* 练习页 */
+  .prog-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;color:var(--sub);font-size:14px}
+  .prog-top .cnt b{color:var(--text)}
+  .bar{height:6px;border-radius:999px;background:var(--card2);overflow:hidden;margin-bottom:22px}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--green));border-radius:999px;transition:width .3s}
+
+  .sent-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:30px 28px;margin-bottom:22px}
+  .sent-card .zh{font-size:24px;line-height:1.7;text-align:center;margin-bottom:8px;white-space:pre-line}
+  .sent-card .src{text-align:center;color:var(--sub);font-size:13px}
+
+  .step-label{text-align:center;color:var(--sub);font-size:13px;margin:4px 0 2px}
+
+  /* 词槽 + 横线 */
+  .slots{display:flex;flex-wrap:wrap;gap:22px 26px;justify-content:center;align-items:flex-end;padding:18px 4px 10px;min-height:120px}
+  .slot{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .slot .inline-answer{max-width:calc(100vw - 80px);height:46px;background:transparent;border:0;border-bottom:2px solid #4a505c;border-radius:0;color:var(--text);font-family:inherit;font-size:24px;font-weight:600;text-align:center;padding:0 4px 8px;outline:none}
+  .slot.current .inline-answer{color:#c4b5fd;border-bottom:3px solid var(--purple)}
+  .slot.bad .inline-answer{color:var(--red);border-bottom-color:var(--red)}
+  .slot.reveal .inline-answer{color:var(--sub)}
+  .slot .word{font-size:24px;font-weight:600;min-height:30px;letter-spacing:.3px}
+  .slot .line{height:2px;border-radius:2px;background:#4a505c}
+  .slot.ok .word{color:var(--green)}
+  .slot.ok .line{background:var(--green)}
+  .slot.ok{cursor:pointer}
+  .slot.ok:hover .word{color:#86efac}
+  .slot.current .word{color:#c4b5fd}
+  .slot.current .line{background:var(--purple);height:3px}
+  .slot.bad .word{color:var(--red)}
+  .slot.bad .line{background:var(--red)}
+  .slot.reveal .word{color:var(--sub)}
+  .slot.reveal .line{background:#4a505c}
+
+  .answer-box{display:none}
+  .answer-box input{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--text);font-size:18px;padding:15px 18px;outline:none}
+  .answer-box input:focus{border-color:var(--purple)}
+
+  .feedback{min-height:30px;margin-bottom:14px;font-size:16px;text-align:center}
+  .feedback.ok{color:var(--green)}
+  .feedback.no{color:var(--red)}
+
+  .fullsentence{margin-top:14px;padding:18px;background:var(--card2);border-radius:12px;line-height:1.9;color:var(--text)}
+  .fullsentence .label{color:var(--sub);font-size:13px;display:block;margin-bottom:6px}
+  .fullsentence .compare-en{font-size:18px;font-weight:600;margin:8px 0}
+  .fullsentence .compare-zh{font-size:17px;color:var(--sub);margin-top:6px}
+
+  .controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+  .controls button{background:var(--card2);color:var(--text);border:1px solid var(--line);padding:11px 18px;border-radius:10px;font-size:14px;transition:.12s}
+  .controls button:hover{border-color:var(--purple);color:#fff}
+  .controls button.primary{background:var(--purple);border-color:var(--purple)}
+
+  /* 列表 */
+  .list-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+  .list-head h2{font-size:20px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;transition:.12s}
+  .item:hover{border-color:var(--purple)}
+  .item .no{font-weight:700;margin-bottom:6px}
+  .item .zh{color:var(--sub);font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .item .status{margin-top:10px;font-size:12px}
+  .item.done .status{color:var(--green)}
+  .item.todo .status{color:var(--amber)}
+
+  @media(max-width:600px){
+    .hero h1{font-size:26px}
+    .sent-card .zh{font-size:19px}
+    .slot .word{font-size:19px}
+    .slot .inline-answer{font-size:19px;height:40px}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-in">
+    <div class="brand"><span class="dot"></span><span>雅思100句 · 中译英</span></div>
+    <div class="nav-stats">
+      <span>进度 <b id="navProg">0/100</b></span>
+      <span>连击 <b id="navCombo">0</b></span>
+      <span>正确率 <b id="navAcc">—</b></span>
+    </div>
+  </div>
+</nav>
+
+<!-- 封面 -->
+<section id="view-home" class="view active">
+  <div class="hero">
+    <span class="tag">中译英 · 分意群拼句</span>
+    <h1>100个句子记完<br>7000个雅思单词</h1>
+    <p class="desc">长句按意群拆成若干小步，先逐组填入横线，一步一步拼出完整原句；填错可改、填过可撤回，最后整句合成回顾。</p>
+    <div class="hero-stats">
+      <div class="s"><b>100</b><span>精选句子</span></div>
+      <div class="s"><b>7000</b><span>雅思核心词</span></div>
+      <div class="s"><b>意群</b><span>分步填空</span></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="btnStart">开始练习</button>
+      <button class="btn ghost" id="btnToList">查看句库</button>
+    </div>
+  </div>
+</section>
+
+<!-- 练习 -->
+<section id="view-practice" class="view">
+  <div class="wrap">
+    <div class="prog-top">
+      <span class="cnt" id="progLabel">Sentence 01 / 100</span>
+      <span>连击 <b id="combo">0</b> · 已掌握 <b id="doneCount">0</b></span>
+    </div>
+    <div class="bar"><i id="progBar" style="width:0%"></i></div>
+
+    <div class="sent-card">
+      <div class="zh" id="sentZh">—</div>
+      <div class="src" id="sentSrc"></div>
+    </div>
+
+    <div class="step-label" id="stepLabel"></div>
+    <div class="slots" id="slots"></div>
+
+    <div class="answer-box">
+      <input id="answerInput" type="text" autocomplete="off" spellcheck="false" placeholder="输入当前单词，按空格跳到下一条横线；按回车校验本段">
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+    <div class="fullsentence" id="fullsentence" style="display:none"></div>
+
+    <div class="controls">
+      <button id="btnPrev">‹ 上一句</button>
+      <button id="btnUndo">撤销一词</button>
+      <button id="btnReveal">显示答案</button>
+      <button id="btnSpeak" title="朗读当前意群；整句回顾时朗读完整句子">播放当前片段</button>
+      <button id="btnContinue" class="primary" title="快捷键：回车" hidden>继续下一点 ›</button>
+      <button id="btnNext" class="primary">下一句 ›</button>
+    </div>
+  </div>
+</section>
+
+<!-- 列表 -->
+<section id="view-list" class="view">
+  <div class="wrap">
+    <div class="list-head">
+      <h2>句库</h2>
+      <button class="btn ghost" id="btnBackHome">返回封面</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<script>
+const DATA = __DATA__;
+
+const $ = id => document.getElementById(id);
+const state = {
+  idx: 0,
+  combo: 0,
+  answered: 0,
+  correct: 0,
+  done: new Set(JSON.parse(localStorage.getItem('yasi100_done')||'[]')),
+  tokens: [],
+  steps: [],
+  stepIndex: 0,
+  ti: 0,
+  phase: 'practice',
+  revealed: false,
+  usedReveal: false
+};
+
+function norm(s){
+  return (s||'').toLowerCase()
+    .replace(/[’'`]/g,'')
+    .replace(/[-‐‑‒–—]/g,'')
+    .replace(/[.,!?;:，。！？；：、]/g,' ')
+    .replace(/[^a-z0-9\u4e00-\u9fff\s]/g,' ')
+    .replace(/\s+/g,' ').trim();
+}
+function save(){ localStorage.setItem('yasi100_done', JSON.stringify([...state.done])); }
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function cleanWord(t){ return t.toLowerCase().replace(/[^a-z]/g,''); }
+
+function show(view){
+  ['home','practice','list'].forEach(v=>$('view-'+v).classList.toggle('active', v===view));
+  window.scrollTo(0,0);
+}
+
+/* ---------- 初始化一句与当前颗粒度步骤 ---------- */
+function currentStep(){ return state.steps[state.stepIndex]; }
+function setActiveStep(){
+  const step = currentStep();
+  state.revealed = false;
+  state.tokens = (step.en || '').split(/\s+/).filter(Boolean).map(t=>({text:t,state:'todo',guess:''}));
+  state.ti = 0;
+}
+function loadSentence(){
+  const item = DATA[state.idx];
+  const lessonSteps = item.practice_steps && item.practice_steps.length
+    ? item.practice_steps
+    : [{no:1,kind:'sentence',en:item.en,zh:item.zh}];
+  const vocabSteps = (item.theme_vocabulary?.groups || []).flatMap(group =>
+    group.words.map((word, index) => ({
+      kind:'vocab', en:word.en, zh:word.zh, vocabPos:word.pos,
+      vocabIpa:word.ipa, vocabTitle:group.title, vocabNo:index+1
+    }))
+  );
+  state.lessonStepCount=lessonSteps.length;
+  state.vocabStepCount=vocabSteps.length;
+  state.steps = [...lessonSteps, ...vocabSteps].map((step,index)=>({...step,no:index+1}));
+  state.stepIndex = 0; state.phase = 'practice'; state.usedReveal = false; setActiveStep();
+  $('progLabel').textContent = 'Sentence ' + String(item.no).padStart(2,'0') + ' / 100';
+  $('sentSrc').textContent = item.source || '';
+  $('answerInput').value = '';
+  $('feedback').textContent = '';
+  $('feedback').className = 'feedback';
+  $('fullsentence').style.display = 'none';
+  $('btnContinue').hidden=true;
+  renderSlots(); updateNav();
+  setTimeout(focusInlineAnswer, 50);
+}
+function renderSlots(){
+  const box=$('slots'); box.innerHTML='';
+  const step=currentStep();
+  state.tokens.forEach((slot,ti)=>{
+    const width=Math.min(320,Math.max(72,slot.text.length*16));
+    const wrapper=document.createElement('div');
+    wrapper.className='slot '+(ti===state.ti?'current ':'')+slot.state;
+    if(state.phase==='practice'){
+      const input=document.createElement('input');
+      input.type='text'; input.className='inline-answer';
+      input.autocomplete='off'; input.spellcheck=false;
+      input.dataset.index=String(ti);
+      input.setAttribute('aria-label','输入第 '+(ti+1)+' 个单词');
+      input.style.width=width+'px';
+      input.value=slot.state==='reveal'?'':(slot.guess||'');
+      input.addEventListener('focus',()=>{
+        state.ti=ti;
+        box.querySelectorAll('.slot.current').forEach(el=>el.classList.remove('current'));
+        wrapper.classList.add('current');
+      });
+      input.addEventListener('input',()=>{
+        slot.guess=input.value;
+        if(slot.state==='bad'){slot.state='todo';wrapper.classList.remove('bad');}
+        if(norm(input.value)===norm(slot.text)){
+          slot.guess=slot.text;slot.state='ok';wrapper.classList.remove('bad');wrapper.classList.add('ok');
+        }else{
+          slot.state='todo';wrapper.classList.remove('ok');
+        }
+        if(state.tokens.every(t=>norm(t.guess)===norm(t.text))){
+          $('feedback').textContent='本段已填完，按回车校验提交';
+          $('feedback').className='feedback';
+        }
+      });
+      input.addEventListener('keydown',e=>{
+        if(e.key==='Enter'){e.preventDefault();e.stopPropagation();submit();return;}
+        if(e.key==='ArrowLeft' && input.selectionStart===0 && ti>0){
+          e.preventDefault();
+          const previous=box.querySelector('.inline-answer[data-index="'+(ti-1)+'"]');
+          if(previous){previous.focus();previous.setSelectionRange(previous.value.length,previous.value.length);}
+          return;
+        }
+        if(e.key==='ArrowRight' && input.selectionEnd===input.value.length && ti<state.tokens.length-1){
+          e.preventDefault();
+          const next=box.querySelector('.inline-answer[data-index="'+(ti+1)+'"]');
+          if(next){next.focus();next.setSelectionRange(0,0);}
+          return;
+        }
+        if(e.key===' ' || e.code==='Space'){
+          e.preventDefault();
+          if(ti<state.tokens.length-1){
+            state.ti=ti+1;
+            box.querySelectorAll('.slot.current').forEach(el=>el.classList.remove('current'));
+            const next=box.querySelector('.inline-answer[data-index="'+state.ti+'"]');
+            if(next){next.parentElement.classList.add('current');next.focus();}
+          }else{
+            $('feedback').textContent='这是最后一条横线，按回车校验提交';
+            $('feedback').className='feedback';
+          }
+        }
+      });
+      wrapper.appendChild(input);
+    }else{
+      const word=document.createElement('div');word.className='word';word.textContent=slot.text;
+      wrapper.appendChild(word);
+      const line=document.createElement('div');line.className='line';line.style.width=width+'px';
+      wrapper.appendChild(line);
+    }
+    box.appendChild(wrapper);
+  });
+  const prompt=step.kind==='vocab'
+    ? '主题归纳｜'+step.vocabTitle+'\n'+(step.vocabPos?step.vocabPos+' ':'')+step.zh
+    : step.zh || (step.zh_hint ? '本小句提示：'+step.zh_hint : DATA[state.idx].zh);
+  $('sentZh').textContent=prompt;
+  const kindNames={atom:'原子词',phrase:'短语',combine:'合成练习',sentence:'整句合成',vocab:'主题词汇'};
+  const pointProgress=step.kind==='vocab'
+    ? '主题词汇 '+(state.stepIndex-state.lessonStepCount+1)+' / '+state.vocabStepCount+' · '+step.vocabTitle
+    : '第 '+(state.stepIndex+1)+' / '+state.lessonStepCount+' 点 · '+(kindNames[step.kind]||'分步练习');
+  $('stepLabel').textContent=state.phase==='review'?'整句合成回顾'
+    :state.phase==='checkpoint'?'本点完成 · 回看中英对照'
+    :pointProgress;
+}
+function focusInlineAnswer(){
+  const input=document.querySelector('#slots .inline-answer[data-index="'+state.ti+'"]');
+  if(input){input.focus();if(input.parentElement.classList.contains('bad'))input.select();}
+}
+function updateNav(){
+  $('navProg').textContent = state.done.size + '/100';
+  $('navCombo').textContent = state.combo;
+  $('navAcc').textContent = state.answered? Math.round(state.correct/state.answered*100)+'%' : '—';
+  $('doneCount').textContent = state.done.size;
+  const pct = state.steps.length ? Math.round((state.stepIndex + ((state.phase==='checkpoint'||state.phase==='review')?1:0))/state.steps.length*100) : 0;
+  $('progBar').style.width = pct + '%';
+}
+function continueStep(){
+  if(state.phase!=='checkpoint') return;
+  if(state.stepIndex>=state.steps.length-1){finish();return;}
+  state.stepIndex++;state.phase='practice';setActiveStep();
+  $('btnContinue').hidden=true;$('fullsentence').style.display='none';
+  $('feedback').textContent='';$('feedback').className='feedback';
+  renderSlots();updateNav();focusInlineAnswer();
+}
+function submit(){
+  if(state.phase!=='practice') return;
+  const step=currentStep();
+  const wholePhrase=state.tokens.some(t=>norm(t.guess)===norm(step.en));
+  const allCorrect=wholePhrase || state.tokens.every(t=>norm(t.guess)===norm(t.text));
+  state.answered+=state.tokens.length;
+  if(allCorrect){
+    if(!state.revealed) state.correct+=state.tokens.length;
+    state.tokens.forEach(t=>{t.state='ok';t.guess=t.text;});
+    state.phase='checkpoint';
+    const item=DATA[state.idx];
+    const zh=step.kind==='vocab'?(step.vocabPos?step.vocabPos+' ':'')+step.zh:(step.zh || step.zh_hint || item.zh);
+    const label=step.kind==='vocab'?'主题词汇中英回顾':'本点中英对照';
+    const ipa=step.kind==='vocab'&&step.vocabIpa?'<div class="label">'+escapeHtml(step.vocabIpa)+'</div>':'';
+    $('fullsentence').innerHTML='<span class="label">'+label+'</span>'+ipa+'<div class="compare-en">'+escapeHtml(step.en)+'</div><div class="compare-zh">'+escapeHtml(zh)+'</div>';
+    $('fullsentence').style.display='block';
+    $('btnContinue').textContent=state.stepIndex>=state.steps.length-1?'完成本句':'继续下一点 ›';
+    $('btnContinue').hidden=false;
+    $('feedback').textContent='正确！回看这一点的中英文，再继续。';
+    $('feedback').className='feedback ok';
+    renderSlots();updateNav();return;
+  }else{
+    if(!state.revealed){
+      state.correct+=state.tokens.filter(t=>norm(t.guess)===norm(t.text)).length;
+    }
+    state.tokens.forEach(t=>{t.state=norm(t.guess)===norm(t.text)?'ok':'bad';});
+    state.ti=Math.max(0,state.tokens.findIndex(t=>t.state==='bad'));
+    $('feedback').textContent='本段还有单词需要修改，红色横线标出了位置。';
+    $('feedback').className='feedback no';
+  }
+  $('answerInput').value=''; renderSlots(); updateNav(); focusInlineAnswer();
+}
+function rollbackTo(i){
+  for(let k=i;k<state.tokens.length;k++){state.tokens[k].state='todo';state.tokens[k].guess='';}
+  state.ti=i; state.phase='practice';
+  $('btnContinue').hidden=true; $('fullsentence').style.display='none';
+  $('feedback').textContent='已撤回，重新填入即可'; $('feedback').className='feedback';
+  renderSlots(); focusInlineAnswer();
+}
+function undo(){
+  if(state.phase==='review'){
+    state.done.delete(DATA[state.idx].no); save();
+    state.phase='practice'; state.stepIndex=state.steps.length-1; setActiveStep();
+    state.tokens.forEach(t=>{t.state='ok';t.guess=t.text;});
+    rollbackTo(Math.max(0,state.tokens.length-1)); updateNav(); return;
+  }
+  if(state.ti>0){rollbackTo(state.ti-1);return;}
+  if(state.stepIndex>0){
+    state.stepIndex--; setActiveStep();
+    state.tokens.forEach(t=>{t.state='ok';t.guess=t.text;});
+    rollbackTo(Math.max(0,state.tokens.length-1));
+  }
+}
+function finish(){
+  const usedReveal=state.usedReveal;
+  state.phase='review';
+  const item=DATA[state.idx];
+  if(usedReveal) state.combo=0; else state.combo++;
+  state.done.add(item.no); save();
+  $('feedback').textContent=usedReveal?'本句已完成（使用过显示答案）':'Perfect！整句拼对了';
+  $('feedback').className=usedReveal?'feedback':'feedback ok';
+  $('btnContinue').hidden=true;
+  $('fullsentence').innerHTML='<span class="label">整句中英对照</span><div class="compare-en">'+escapeHtml(item.en)+'</div><div class="compare-zh">'+escapeHtml(item.zh)+'</div>';
+  $('fullsentence').style.display='block'; renderSlots(); updateNav(); speak();
+}
+function reveal(){
+  if(state.phase!=='practice') return;
+  state.revealed=true; state.usedReveal=true;
+  state.tokens.forEach(s=>{if(s.state!=='ok'){s.state='reveal';s.guess=s.text;}});
+  const item=DATA[state.idx];
+  $('feedback').textContent='已显示答案。输入当前词或完整片段并回车，即可继续下一点。';
+  $('feedback').className='feedback';
+  const step=currentStep();
+  const zh=step.kind==='vocab'?(step.vocabPos?step.vocabPos+' ':'')+step.zh:(step.zh || step.zh_hint || item.zh);
+  const label=step.kind==='vocab'?'当前主题词答案':'当前练习答案';
+  const ipa=step.kind==='vocab'&&step.vocabIpa?'<div class="label">'+escapeHtml(step.vocabIpa)+'</div>':'';
+  $('fullsentence').innerHTML='<span class="label">'+label+'</span>'+ipa+'<div class="compare-en">'+escapeHtml(step.en)+'</div><div class="compare-zh">'+escapeHtml(zh)+'</div>';
+  $('fullsentence').style.display='block'; renderSlots(); updateNav(); focusInlineAnswer();
+}
+function speak(){
+  const item=DATA[state.idx];
+  if(!('speechSynthesis' in window)){
+    $('feedback').textContent='当前浏览器不支持语音朗读'; return;
+  }
+  const text=state.phase==='review' ? item.en : (currentStep().en || item.en);
+  speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  utterance.lang='en-US'; utterance.rate=0.88; speechSynthesis.speak(utterance);
+}
+function next(){state.idx=(state.idx+1)%DATA.length;loadSentence();}
+function prev(){state.idx=(state.idx-1+DATA.length)%DATA.length;loadSentence();}
+
+/* ---------- 列表 ---------- */
+function renderList(){
+  const grid = $('grid');
+  grid.innerHTML = '';
+  DATA.forEach(item=>{
+    const d = document.createElement('div');
+    const isDone = state.done.has(item.no);
+    d.className = 'item ' + (isDone?'done':'todo');
+    d.innerHTML = '<div class="no">Sentence '+String(item.no).padStart(2,'0')+'</div>'+
+      '<div class="zh">'+escapeHtml(item.zh)+'</div>'+
+      '<div class="status">'+(isDone?'✓ 已掌握':'待练习')+'</div>';
+    d.onclick = ()=>{ state.idx = item.no-1; show('practice'); loadSentence(); };
+    grid.appendChild(d);
+  });
+}
+
+/* ---------- 事件 ---------- */
+$('btnStart').onclick = ()=>{ show('practice'); loadSentence(); };
+$('btnToList').onclick = ()=>{ renderList(); show('list'); };
+$('btnBackHome').onclick = ()=>show('home');
+$('btnNext').onclick = next;
+$('btnContinue').onclick = continueStep;
+$('btnPrev').onclick = prev;
+$('btnReveal').onclick = reveal;
+$('btnSpeak').onclick = speak;
+$('btnUndo').onclick = undo;
+$('answerInput').addEventListener('keydown', e=>{ if(e.key==='Enter') submit(); });
+
+document.addEventListener('keydown', e=>{
+  if(!$('view-practice').classList.contains('active')) return;
+  if(state.phase==='checkpoint' && (e.code==='Space' || e.key===' ')){
+    e.preventDefault(); continueStep(); return;
+  }
+  if(state.phase==='checkpoint' && e.key==='Enter'){
+    e.preventDefault(); continueStep(); return;
+  }
+});
+
+updateNav();
+</script>
+</body>
+</html>
