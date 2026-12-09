@@ -271,7 +271,7 @@ function renderSlots(){
       input.dataset.index=String(ti);
       input.setAttribute('aria-label','输入第 '+(ti+1)+' 个单词');
       input.style.width=width+'px';
-      input.value=slot.state==='reveal'?'':(slot.guess||'');
+      input.value=slot.guess||'';
       input.addEventListener('focus',()=>{
         state.ti=ti;
         box.querySelectorAll('.slot.current').forEach(el=>el.classList.remove('current'));
@@ -426,7 +426,7 @@ function finish(){
 function reveal(){
   if(state.phase!=='practice') return;
   state.revealed=true; state.usedReveal=true;
-  state.tokens.forEach(s=>{if(s.state!=='ok'){s.state='reveal';s.guess=s.text;}});
+  state.tokens.forEach(s=>{if(s.state!=='ok'){s.state='reveal';}});
   const item=DATA[state.idx];
   $('feedback').textContent='已显示答案。输入当前词或完整片段并回车，即可继续下一点。';
   $('feedback').className='feedback';
